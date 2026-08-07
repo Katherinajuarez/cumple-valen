@@ -353,47 +353,66 @@ html, body {
 }
 
 /* =============================================
-   MUSIC PLAYER
+   MUSIC PLAYER  — iPod widget
+   Fixed square in the top-right corner.
+   Tap/hover reveals a compact panel below.
    ============================================= */
+
+/* Outer positioner */
 .music-player {
   position: fixed;
-  top: 1.25rem;
-  right: 1.25rem;
+  top: 0.75rem;
+  right: 0.75rem;
   z-index: 50;
+  /* size of the square */
+  --player-size: 68px;
+  width: var(--player-size);
+  height: var(--player-size);
+}
+
+@media (min-width: 640px) {
+  .music-player { --player-size: 76px; }
+}
+
+/* The visible square button */
+.player-disc-btn {
+  width: var(--player-size);
+  height: var(--player-size);
+  border-radius: 18px;
   background: var(--color-surface);
-  border-radius: 16px;
-  padding: 0.75rem 1rem;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+  border: 1.5px solid rgba(253,164,175,0.40);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  border: 1.5px solid rgba(253,164,175,0.35);
-  min-width: 200px;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  position: relative;
+  overflow: visible;
+}
+.player-disc-btn:hover,
+.player-disc-btn:focus-visible {
+  box-shadow: 0 6px 24px rgba(253,164,175,0.35), 0 2px 6px rgba(0,0,0,0.08);
+  transform: scale(1.04);
+  outline: none;
 }
 
-@media (max-width: 640px) {
-  .music-player {
-    top: auto;
-    bottom: 5rem;
-    right: 1rem;
-    min-width: unset;
-  }
-}
-
+/* Vinyl disc inside the button */
 .vinyl {
-  width: 40px;
-  height: 40px;
+  width: calc(var(--player-size) * 0.72);
+  height: calc(var(--player-size) * 0.72);
   border-radius: 50%;
   background: conic-gradient(
-    #3d2c2c 0deg, #5c4444 40deg,
-    #3d2c2c 80deg, #5c4444 120deg,
+    #3d2c2c 0deg,   #5c4444 40deg,
+    #3d2c2c 80deg,  #5c4444 120deg,
     #3d2c2c 160deg, #5c4444 200deg,
     #3d2c2c 240deg, #5c4444 280deg,
     #3d2c2c 320deg, #5c4444 360deg
   );
   position: relative;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+  pointer-events: none;
 }
 .vinyl--spin {
   animation: spin-vinyl 3s linear infinite;
@@ -411,35 +430,65 @@ html, body {
   position: absolute;
   inset: 18%;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.13);
 }
 .vinyl-ring--2 {
   inset: 8%;
   border-color: rgba(255,255,255,0.07);
 }
 
+/* Dropdown panel — appears below the square on open */
+.player-panel {
+  position: absolute;
+  top: calc(var(--player-size) + 0.5rem);
+  right: 0;
+  width: 180px;
+  background: var(--color-surface);
+  border: 1.5px solid rgba(253,164,175,0.35);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.07);
+  padding: 0.6rem 0.75rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  /* open/close transition */
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  transform-origin: top right;
+}
+.player-panel--open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
 .player-info {
   display: flex;
   flex-direction: column;
-  flex: 1;
   min-width: 0;
 }
 .player-title {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.3;
 }
 .player-artist {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
   color: var(--color-muted);
+  line-height: 1.3;
 }
+
 .player-controls {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.2rem;
 }
 .player-btn {
   display: flex;
@@ -453,9 +502,10 @@ html, body {
   color: var(--color-ink);
   cursor: pointer;
   transition: background 0.15s ease;
+  flex-shrink: 0;
 }
 .player-btn:hover {
-  background: rgba(253,164,175,0.2);
+  background: rgba(253,164,175,0.22);
 }
 .player-btn--play {
   background: var(--note-pink);
@@ -465,6 +515,23 @@ html, body {
 }
 .player-btn--play:hover {
   background: #fda4af;
+}
+
+/* Small "now playing" dot on the disc button when playing */
+.player-playing-dot {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-surface);
+  animation: dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1);    }
+  50%       { opacity: 0.5; transform: scale(0.75); }
 }
 
 /* =============================================
