@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { CakeView } from './cake-view'
 import { Board } from './board'
 import { MusicPlayer } from './music-player'
@@ -19,63 +19,48 @@ interface BirthdayAppProps {
   initialMessages: Message[]
 }
 
-const STORAGE_KEY = 'valen-board-unlocked'
-
 export function BirthdayApp({ initialMessages }: BirthdayAppProps) {
-  // Persist board unlock so it survives page reloads
-  const [showBoard, setShowBoard] = useState(false)
+  const [boardVisible, setBoardVisible] = useState(false)
   const boardRef = useRef<HTMLDivElement>(null)
 
-  // Read persisted state on mount (client-only)
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(STORAGE_KEY) === 'true') {
-        setShowBoard(true)
-      }
-    } catch {
-      // localStorage unavailable (private mode etc.) — ignore
-    }
-  }, [])
+  // Clean up the old persistence key that was locking users into the board view
+  if (typeof window !== 'undefined') {
+    try { localStorage.removeItem('valen-board-unlocked') } catch {}
+  }
 
   const handleBlown = () => {
-    setShowBoard(true)
-    try { localStorage.setItem(STORAGE_KEY, 'true') } catch {}
+    setBoardVisible(true)
+    // Give React a tick to render the board before scrolling
     setTimeout(() => {
       boardRef.current?.scrollIntoView({ behavior: 'smooth' })
-    }, 300)
+    }, 100)
   }
 
   return (
-    <div className="checkered-bg" style={{ minHeight: '100svh' }}>
+    <div className="checkered-bg">
       <MusicPlayer />
 
-      {/* Cake screen — hidden (not removed) once board is shown */}
-      <section
-        aria-label="Pastel de cumpleaños"
-        style={{
-          display: showBoard ? 'none' : 'block',
-        }}
-      >
+      {/* Cake — always rendered, scroll back up to see it again */}
+      <section aria-label="Pastel de cumpleaños">
         <CakeView onBlown={handleBlown} />
       </section>
 
-      {/* Board (visible after candles blown, persists across reloads) */}
-      {showBoard && (
-        <div
-          ref={boardRef}
-          style={{ animation: 'fade-up 0.7s ease forwards' }}
-        >
-          <Board messages={initialMessages} />
-          <AddMessageModal />
-        </div>
-      )}
-
-      <style>{`
-        @keyframes fade-up {
-          from { opacity: 0; transform: translateY(32px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+      {/* Board — appears below the cake after candles are blown */}
+      <div
+        ref={boardRef}
+        style={{
+          opacity: boardVisible ? 1 : 0,
+          pointerEvents: boardVisible ? 'auto' : 'none',
+          transition: 'opacity 0.7s ease',
+          minHeight: boardVisible ? 'auto' : 0,
+          overflow: boardVisible ? 'visible' : 'hidden',
+          maxHeight: boardVisible ? 'none' : 0,
+        }}
+        aria-hidden={!boardVisible}
+      >
+        <Board messages={initialMessages} />
+        <AddMessageModal />
+      </div>
     </div>
   )
 }
