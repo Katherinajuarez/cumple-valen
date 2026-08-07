@@ -13,6 +13,7 @@ export async function addMessage(data: {
   author: string
   content: string
   color: string
+  photoUrl?: string
 }) {
   if (!data.author.trim() || !data.content.trim()) {
     throw new Error('Author and content are required')
@@ -21,6 +22,7 @@ export async function addMessage(data: {
     author: data.author.trim(),
     content: data.content.trim(),
     color: data.color,
+    photoUrl: data.photoUrl ?? null,
   })
   revalidatePath('/')
 }

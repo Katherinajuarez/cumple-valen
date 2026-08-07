@@ -5,5 +5,6 @@ export const messages = pgTable('messages', {
   author: text('author').notNull(),
   content: text('content').notNull(),
   color: text('color').notNull().default('#fef08a'),
+  photoUrl: text('photoUrl'),
   createdAt: timestamp('createdAt').notNull().defaultNow(),
 })

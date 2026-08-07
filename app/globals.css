@@ -169,6 +169,8 @@
 
 :root {
   --font-handwritten: 'Caveat', cursive;
+  --font-heading-family: var(--font-heading, 'Montserrat'), sans-serif;
+  --font-body-family: var(--font-sans, 'Poppins'), sans-serif;
 
   /* App-level palette (5 colors) */
   --color-bg:        #fdf6f0;   /* warm cream — canvas */
@@ -193,7 +195,7 @@ html, body {
   min-height: 100%;
   background-color: var(--color-bg);
   color: var(--color-ink);
-  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-family: var(--font-body-family);
 }
 
 /* Pastel checkerboard background */
@@ -222,21 +224,24 @@ html, body {
 }
 
 .cake-subtitle {
-  font-family: var(--font-handwritten);
-  font-size: 1.5rem;
+  font-family: var(--font-body-family);
+  font-size: 1.1rem;
+  font-weight: 500;
   color: var(--color-muted);
   margin-bottom: 0.25rem;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .cake-title {
-  font-family: var(--font-handwritten);
+  font-family: var(--font-heading-family);
   font-size: clamp(3.5rem, 10vw, 6rem);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--color-ink);
   line-height: 1;
   margin-bottom: 2rem;
   text-balance: balance;
+  letter-spacing: -0.02em;
 }
 
 .cake-wrapper {
@@ -253,19 +258,24 @@ html, body {
   filter: drop-shadow(0 8px 24px rgba(253,164,175,0.25));
 }
 
-/* Flame animations */
-.flame-glow {
-  animation: flicker 0.9s ease-in-out infinite alternate;
+/* Flame animations — transform-box: fill-box keeps scaling anchored to each ellipse */
+.flame-outer {
+  transform-box: fill-box;
   transform-origin: center bottom;
+  animation: flicker-outer 1.4s ease-in-out infinite alternate;
 }
-.flame-inner {
-  animation: flicker 0.7s ease-in-out infinite alternate-reverse;
+.flame-core {
+  transform-box: fill-box;
   transform-origin: center bottom;
+  animation: flicker-core 1s ease-in-out infinite alternate-reverse;
 }
-@keyframes flicker {
-  0%   { transform: scaleX(1)   scaleY(1);   opacity: 1;    }
-  50%  { transform: scaleX(0.9) scaleY(1.1); opacity: 0.92; }
-  100% { transform: scaleX(1.1) scaleY(0.95); opacity: 1;   }
+@keyframes flicker-outer {
+  0%   { transform: scaleX(1)    scaleY(1);    opacity: 1;    }
+  100% { transform: scaleX(0.88) scaleY(1.06); opacity: 0.95; }
+}
+@keyframes flicker-core {
+  0%   { transform: scaleX(1)    scaleY(1);    opacity: 0.9; }
+  100% { transform: scaleX(0.9)  scaleY(1.04); opacity: 1;   }
 }
 
 /* Progress bar */
@@ -465,12 +475,13 @@ html, body {
   min-height: 60vh;
 }
 .board-title {
-  font-family: var(--font-handwritten);
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-family: var(--font-heading-family);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
   color: var(--color-ink);
   text-align: center;
   margin-bottom: 2.5rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .board--empty {
   display: flex;
@@ -662,12 +673,13 @@ html, body {
 .modal-close:hover { background: rgba(0,0,0,0.15); }
 
 .modal-title {
-  font-family: var(--font-handwritten);
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-family: var(--font-heading-family);
+  font-size: 1.5rem;
+  font-weight: 800;
   color: var(--color-ink);
   margin-bottom: 1.25rem;
   text-align: center;
+  letter-spacing: -0.01em;
 }
 
 .modal-form {
@@ -760,4 +772,76 @@ html, body {
 .btn-submit:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* =============================================
+   PHOTO UPLOAD (modal)
+   ============================================= */
+.photo-upload-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background: rgba(255,255,255,0.45);
+  border: 1.5px dashed rgba(0,0,0,0.18);
+  border-radius: 8px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  margin-top: 0.25rem;
+}
+.photo-upload-btn:hover {
+  background: rgba(255,255,255,0.65);
+  border-color: rgba(0,0,0,0.3);
+  color: var(--color-ink);
+}
+
+.photo-preview-wrapper {
+  position: relative;
+  margin-top: 0.25rem;
+  border-radius: 8px;
+  overflow: hidden;
+  display: inline-block;
+  max-width: 100%;
+}
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid rgba(0,0,0,0.08);
+}
+.photo-remove-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(255,255,255,0.85);
+  border: none;
+  border-radius: 50%;
+  padding: 2px;
+  cursor: pointer;
+  color: #9f1239;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+  line-height: 0;
+}
+.photo-remove-btn:hover { background: #fff; }
+
+/* =============================================
+   NOTE PHOTO (board)
+   ============================================= */
+.note-photo {
+  width: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  max-height: 180px;
+  margin-bottom: 0.75rem;
+  display: block;
+  border: 1px solid rgba(0,0,0,0.06);
 }

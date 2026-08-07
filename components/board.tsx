@@ -8,6 +8,7 @@ interface Message {
   author: string
   content: string
   color: string
+  photoUrl?: string | null
   createdAt: Date
 }
 
@@ -56,6 +57,15 @@ function PostIt({ message }: { message: Message }) {
       } as React.CSSProperties}
     >
       <div className="note-tape" aria-hidden="true" />
+      {message.photoUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={message.photoUrl}
+          alt={`Foto de ${message.author}`}
+          className="note-photo"
+          loading="lazy"
+        />
+      )}
       <p className="note-content">{message.content}</p>
       <div className="note-footer">
         <span className="note-author">— {message.author}</span>

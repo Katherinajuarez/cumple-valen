@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CakeView } from './cake-view'
 import { Board } from './board'
 import { MusicPlayer } from './music-player'
@@ -11,6 +11,7 @@ interface Message {
   author: string
   content: string
   color: string
+  photoUrl?: string | null
   createdAt: Date
 }
 
@@ -18,12 +19,27 @@ interface BirthdayAppProps {
   initialMessages: Message[]
 }
 
+const STORAGE_KEY = 'valen-board-unlocked'
+
 export function BirthdayApp({ initialMessages }: BirthdayAppProps) {
+  // Persist board unlock so it survives page reloads
   const [showBoard, setShowBoard] = useState(false)
   const boardRef = useRef<HTMLDivElement>(null)
 
+  // Read persisted state on mount (client-only)
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === 'true') {
+        setShowBoard(true)
+      }
+    } catch {
+      // localStorage unavailable (private mode etc.) — ignore
+    }
+  }, [])
+
   const handleBlown = () => {
     setShowBoard(true)
+    try { localStorage.setItem(STORAGE_KEY, 'true') } catch {}
     setTimeout(() => {
       boardRef.current?.scrollIntoView({ behavior: 'smooth' })
     }, 300)
@@ -33,25 +49,21 @@ export function BirthdayApp({ initialMessages }: BirthdayAppProps) {
     <div className="checkered-bg" style={{ minHeight: '100svh' }}>
       <MusicPlayer />
 
-      {/* Cake screen */}
+      {/* Cake screen — hidden (not removed) once board is shown */}
       <section
         aria-label="Pastel de cumpleaños"
         style={{
-          opacity: showBoard ? 0 : 1,
-          pointerEvents: showBoard ? 'none' : 'auto',
-          transition: 'opacity 0.6s ease',
+          display: showBoard ? 'none' : 'block',
         }}
       >
         <CakeView onBlown={handleBlown} />
       </section>
 
-      {/* Board (slides in after candles blown) */}
+      {/* Board (visible after candles blown, persists across reloads) */}
       {showBoard && (
         <div
           ref={boardRef}
-          style={{
-            animation: 'fade-up 0.7s ease forwards',
-          }}
+          style={{ animation: 'fade-up 0.7s ease forwards' }}
         >
           <Board messages={initialMessages} />
           <AddMessageModal />

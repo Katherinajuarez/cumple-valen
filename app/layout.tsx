@@ -1,6 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Caveat, Plus_Jakarta_Sans } from 'next/font/google'
+import { Caveat, Montserrat, Poppins } from 'next/font/google'
 import './globals.css'
 
 const caveat = Caveat({
@@ -9,9 +9,17 @@ const caveat = Caveat({
   display: 'swap',
 })
 
-const jakarta = Plus_Jakarta_Sans({
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  variable: '--font-heading',
+  weight: ['700', '800'],
+  display: 'swap',
+})
+
+const poppins = Poppins({
   subsets: ['latin'],
   variable: '--font-sans',
+  weight: ['400', '500', '600'],
   display: 'swap',
 })
 
@@ -32,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className={`${caveat.variable} ${jakarta.variable}`}>
+    <html lang="es" className={`${caveat.variable} ${montserrat.variable} ${poppins.variable}`}>
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
