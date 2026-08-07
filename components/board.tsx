@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import { Calendar } from 'lucide-react'
+import { useEffect, useRef, useTransition } from 'react'
+import { Calendar, Trash2 } from 'lucide-react'
+import { deleteMessage } from '@/app/actions/messages'
 
 interface Message {
   id: number
@@ -32,6 +33,7 @@ function formatDate(date: Date) {
 function PostIt({ message }: { message: Message }) {
   const rot = getRotation(message.id)
   const ref = useRef<HTMLDivElement>(null)
+  const [pending, startTransition] = useTransition()
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -47,6 +49,11 @@ function PostIt({ message }: { message: Message }) {
     return () => observer.disconnect()
   }, [])
 
+  function handleDelete() {
+    if (!confirm(`¿Borrar el mensaje de ${message.author}?`)) return
+    startTransition(() => deleteMessage(message.id))
+  }
+
   return (
     <div
       ref={ref}
@@ -54,9 +61,20 @@ function PostIt({ message }: { message: Message }) {
       style={{
         '--note-color': message.color,
         '--note-rot': `${rot}deg`,
+        opacity: pending ? 0.4 : undefined,
+        transition: pending ? 'opacity 0.2s ease' : undefined,
       } as React.CSSProperties}
     >
       <div className="note-tape" aria-hidden="true" />
+      <button
+        onClick={handleDelete}
+        className="note-delete-btn"
+        aria-label={`Borrar mensaje de ${message.author}`}
+        title="Borrar mensaje"
+        disabled={pending}
+      >
+        <Trash2 size={13} />
+      </button>
       {message.photoUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img

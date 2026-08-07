@@ -2,7 +2,7 @@
 
 import { db } from '@/lib/db'
 import { messages } from '@/lib/db/schema'
-import { desc } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 import { revalidatePath } from 'next/cache'
 
 export async function getMessages() {
@@ -24,5 +24,10 @@ export async function addMessage(data: {
     color: data.color,
     photoUrl: data.photoUrl ?? null,
   })
+  revalidatePath('/')
+}
+
+export async function deleteMessage(id: number) {
+  await db.delete(messages).where(eq(messages.id, id))
   revalidatePath('/')
 }

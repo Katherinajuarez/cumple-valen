@@ -834,6 +834,36 @@ html, body {
 .photo-remove-btn:hover { background: #fff; }
 
 /* =============================================
+   NOTE DELETE BUTTON
+   ============================================= */
+.note-delete-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.0);
+  color: rgba(0,0,0,0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+  padding: 0;
+  line-height: 0;
+}
+.note:hover .note-delete-btn {
+  opacity: 1;
+}
+.note-delete-btn:hover {
+  background: rgba(159,18,57,0.12);
+  color: #9f1239;
+}
+
+/* =============================================
    NOTE PHOTO (board)
    ============================================= */
 .note-photo {
