@@ -23,9 +23,9 @@ interface BirthdayAppProps {
 
 type Role = 'valen' | 'guest' | null
 
-const MUSIC_SRC = '/audio/musica-fondo.mp3'
-const MUSIC_TITLE = 'Feliz cumpleaños'
-const MUSIC_ARTIST = 'Música de fondo'
+const MUSIC_SRC = '/audio/wallflower-twice.mp3'
+const MUSIC_TITLE = 'Wallflower'
+const MUSIC_ARTIST = 'TWICE'
 
 export function BirthdayApp({ initialMessages }: BirthdayAppProps) {
   const [role, setRole] = useState<Role>(null)
