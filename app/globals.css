@@ -594,16 +594,15 @@ html, body {
 }
 .note-photo {
   width: 100%;
-  height: auto;
-  max-height: 220px; /* Evita que las fotos verticales ocupen demasiado espacio */
-  object-fit: contain; /* Muestra la imagen entera sin recortar caras */
-  object-position: center;
+  height: auto !important; /* El !important anula cualquier alto fijo heredado */
+  max-height: none !important; /* Permite que crezca lo necesario en vertical */
+  object-fit: scale-down; /* Mantiene la escala original sin recortar ni deformar */
   border-radius: 2px;
   margin-bottom: 0.75rem;
   display: block;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   background: #ffffff;
-  padding: 4px;
+  padding: 6px;
 }
 .note--visible {
   opacity: 1;
