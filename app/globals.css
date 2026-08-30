@@ -592,7 +592,7 @@ html, body {
   opacity: 0;
   translate: 0 16px;
 }
-/* Foto dentro del post-it */
+
 .note-photo {
   width: 100%;
   height: auto !important; /* El !important anula cualquier alto fijo heredado */
