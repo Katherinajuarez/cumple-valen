@@ -595,14 +595,15 @@ html, body {
 .note-photo {
   width: 100%;
   height: auto;
-  max-height: 280px;
-  object-fit: contain; /* Muestra toda la imagen completa */
+  max-height: 220px; /* Evita que las fotos verticales ocupen demasiado espacio */
+  object-fit: contain; /* Muestra la imagen entera sin recortar caras */
+  object-position: center;
   border-radius: 2px;
   margin-bottom: 0.75rem;
   display: block;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); /* Sombra estilo papel fotográfico */
-  background: #ffffff; /* Marco blanco detrás por si la foto no llena todo el ancho */
-  padding: 4px; /* Simula el borde de foto impresa */
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background: #ffffff;
+  padding: 4px;
 }
 .note--visible {
   opacity: 1;
